@@ -34,4 +34,20 @@ static const struct aws_error_info_list s_crt_swift_error_list = {
     .count = AWS_ARRAY_SIZE(s_crt_swift_errors),
 };
 
+/*
+ * Register and unregister the aws-crt-swift error space.
+ *
+ * aws_register_error_info() keeps the pointer it is given for the rest of the process, so it must point at
+ * s_crt_swift_error_list itself. Don't register from Swift with withUnsafePointer(to: s_crt_swift_error_list):
+ * Swift imports the C static as a value, so that pointer refers to a temporary copy that is only valid inside the
+ * closure. Once the closure returns, aws_error_str()/aws_error_name() for these error codes read dead memory.
+ */
+static inline void aws_crt_swift_register_error_info(void) {
+    aws_register_error_info(&s_crt_swift_error_list);
+}
+
+static inline void aws_crt_swift_unregister_error_info(void) {
+    aws_unregister_error_info(&s_crt_swift_error_list);
+}
+
 #endif /* SWIFT_COMMON_RUNTIME_ERROR_H */

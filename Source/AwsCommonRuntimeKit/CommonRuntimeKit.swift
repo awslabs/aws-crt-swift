@@ -38,9 +38,7 @@ public struct CommonRuntimeKit {
     aws_auth_library_init(allocator.rawValue)
     aws_event_stream_library_init(allocator.rawValue)
     aws_mqtt_library_init(allocator.rawValue)
-    withUnsafePointer(to: s_crt_swift_error_list) { ptr in
-      aws_register_error_info(ptr)
-    }
+    aws_crt_swift_register_error_info()
   }
 
   /**
@@ -54,9 +52,7 @@ public struct CommonRuntimeKit {
     guard isInitialized else { return }
     isInitialized = false
 
-    withUnsafePointer(to: s_crt_swift_error_list) { ptr in
-      aws_unregister_error_info(ptr)
-    }
+    aws_crt_swift_unregister_error_info()
     aws_mqtt_library_clean_up()
     aws_event_stream_library_clean_up()
     aws_auth_library_clean_up()
